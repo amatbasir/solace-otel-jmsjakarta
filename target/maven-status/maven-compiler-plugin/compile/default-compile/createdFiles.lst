@@ -1,0 +1,8 @@
+com/poc/solaceoteljmsjakarta/Controller/TriggerController.class
+com/poc/solaceoteljmsjakarta/SolaceOtelPocApplication.class
+com/poc/solaceoteljmsjakarta/Messaging/TracedMessageProducer$1.class
+com/poc/solaceoteljmsjakarta/Messaging/TracedMessageProducer.class
+com/poc/solaceoteljmsjakarta/Config/JmsConfig.class
+com/poc/solaceoteljmsjakarta/Messaging/TracedMessageConsumer.class
+com/poc/solaceoteljmsjakarta/Messaging/AsyncReplyConsumer.class
+com/poc/solaceoteljmsjakarta/Config/OtelConfig.class
