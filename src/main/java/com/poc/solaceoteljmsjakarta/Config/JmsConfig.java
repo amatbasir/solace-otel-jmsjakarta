@@ -5,23 +5,28 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
+import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.core.JmsTemplate;
 
 @Configuration
 public class JmsConfig {
 
-    // The Solace ConnectionFactory is auto-configured by the starter.
-    // We can customize the JmsTemplate if needed, or just let Spring Boot handle
-    // it.
-
     @Value("${app.jms.pub-sub-domain}")
     private boolean pubSubDomain;
 
+    private CachingConnectionFactory cachingConnectionFactory;
+
+    private synchronized CachingConnectionFactory getCachingConnectionFactory(ConnectionFactory connectionFactory) {
+        if (this.cachingConnectionFactory == null) {
+            this.cachingConnectionFactory = new CachingConnectionFactory(connectionFactory);
+            this.cachingConnectionFactory.setSessionCacheSize(10);
+        }
+        return this.cachingConnectionFactory;
+    }
+
     @Bean
     public JmsTemplate jmsTemplate(ConnectionFactory connectionFactory) {
-        JmsTemplate jmsTemplate = new JmsTemplate(connectionFactory);
-        // Ensure we are using PubSubDomain = false for Queues (standard point to point)
-        // or true for Topics. For this Request-Reply POC, Queue is typical.
+        JmsTemplate jmsTemplate = new JmsTemplate(getCachingConnectionFactory(connectionFactory));
         jmsTemplate.setPubSubDomain(pubSubDomain);
         return jmsTemplate;
     }
@@ -29,7 +34,7 @@ public class JmsConfig {
     @Bean
     public DefaultJmsListenerContainerFactory jmsListenerContainerFactory(ConnectionFactory connectionFactory) {
         DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
-        factory.setConnectionFactory(connectionFactory);
+        factory.setConnectionFactory(getCachingConnectionFactory(connectionFactory));
         factory.setPubSubDomain(pubSubDomain);
         return factory;
     }
